@@ -40,9 +40,6 @@ class CategoryCard extends StatelessWidget {
                   children: [
                     Text(category.name,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                    const SizedBox(height: 2),
-                    Text('${category.productsCount} produtos',
-                        style: const TextStyle(color: AppColors.secondaryText, fontSize: 12)),
                   ],
                 ),
               ),

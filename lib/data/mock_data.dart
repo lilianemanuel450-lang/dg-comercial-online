@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import '../models/product.dart';
 import '../models/category.dart';
 
@@ -6,14 +7,14 @@ class MockData {
   MockData._();
 
   static const List<ProductCategory> categories = [
-    ProductCategory(id: 'eletronicos', name: 'Eletrônicos', icon: Icons.devices_other, productsCount: 120),
-    ProductCategory(id: 'celulares', name: 'Celulares', icon: Icons.smartphone, productsCount: 95),
-    ProductCategory(id: 'informatica', name: 'Informática', icon: Icons.laptop_mac, productsCount: 78),
-    ProductCategory(id: 'casa', name: 'Casa e Cozinha', icon: Icons.kitchen, productsCount: 60),
-    ProductCategory(id: 'beleza', name: 'Beleza e Saúde', icon: Icons.spa, productsCount: 45),
-    ProductCategory(id: 'moda', name: 'Moda', icon: Icons.checkroom, productsCount: 85),
-    ProductCategory(id: 'esportes', name: 'Esportes', icon: Icons.sports_soccer, productsCount: 70),
-    ProductCategory(id: 'brinquedos', name: 'Brinquedos', icon: Icons.toys, productsCount: 50),
+    ProductCategory(id: 'eletronicos', name: 'Eletrônicos', icon: PhosphorIconsRegular.devices, productsCount: 120),
+    ProductCategory(id: 'celulares', name: 'Celulares', icon: PhosphorIconsRegular.deviceMobile, productsCount: 95),
+    ProductCategory(id: 'informatica', name: 'Informática', icon: PhosphorIconsRegular.laptop, productsCount: 78),
+    ProductCategory(id: 'casa', name: 'Casa e Cozinha', icon: PhosphorIconsRegular.cookingPot, productsCount: 60),
+    ProductCategory(id: 'beleza', name: 'Beleza e Saúde', icon: PhosphorIconsRegular.flowerLotus, productsCount: 45),
+    ProductCategory(id: 'moda', name: 'Moda', icon: PhosphorIconsRegular.tShirt, productsCount: 85),
+    ProductCategory(id: 'esportes', name: 'Esportes', icon: PhosphorIconsRegular.soccerBall, productsCount: 70),
+    ProductCategory(id: 'brinquedos', name: 'Brinquedos', icon: PhosphorIconsRegular.puzzlePiece, productsCount: 50),
   ];
 
   static const List<Product> products = [

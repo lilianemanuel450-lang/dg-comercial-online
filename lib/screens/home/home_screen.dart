@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../data/mock_data.dart';
 import '../../providers/notifications_provider.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/product_post_card.dart';
+import '../../widgets/app_search_bar.dart';
+import '../../widgets/product_card.dart';
 import '../categories/category_products_screen.dart';
 import '../product/product_details_screen.dart';
 import '../search/search_screen.dart';
@@ -15,6 +17,11 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<NotificationsProvider>().unreadCount;
+    final promos = MockData.products.where((p) => p.hasPromotion).toList();
+    final maxDiscount = promos.isEmpty
+        ? 0
+        : promos.map((p) => p.discountPercent).reduce((a, b) => a > b ? a : b);
+    final featured = MockData.featured;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -24,20 +31,39 @@ class HomeScreen extends StatelessWidget {
           backgroundColor: AppColors.surface,
           onRefresh: () async =>
               Future.delayed(const Duration(milliseconds: 500)),
-          child: ListView(
-            children: [
-              _topBar(context, unread),
-              _stories(context),
-              Container(height: 0.5, color: AppColors.border),
-              const SizedBox(height: 8),
-              ...MockData.products.map(
-                (product) => ProductPostCard(
-                  product: product,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ProductDetailsScreen(product: product),
-                    ),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _topBar(context, unread)),
+              SliverToBoxAdapter(child: _search(context)),
+              SliverToBoxAdapter(child: _stories(context)),
+              if (promos.isNotEmpty)
+                SliverToBoxAdapter(child: _banner(context, maxDiscount)),
+              SliverToBoxAdapter(child: _sectionHeader(context)),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                sliver: SliverGrid(
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    mainAxisExtent: 258,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      final product = featured[i];
+                      return ProductCard(
+                        product: product,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                ProductDetailsScreen(product: product),
+                          ),
+                        ),
+                      );
+                    },
+                    childCount: featured.length,
                   ),
                 ),
               ),
@@ -50,7 +76,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _topBar(BuildContext context, int unread) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       child: Row(
         children: [
           ShaderMask(
@@ -70,21 +96,13 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const SearchScreen()),
-            ),
-            icon: const Icon(Icons.search_rounded,
-                color: AppColors.darkText, size: 28),
-          ),
-          IconButton(
-            onPressed: () => Navigator.push(
-              context,
               MaterialPageRoute(
                   builder: (_) => const NotificationsScreen()),
             ),
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(Icons.notifications_none_rounded,
+                const Icon(PhosphorIconsRegular.bell,
                     color: AppColors.darkText, size: 28),
                 if (unread > 0)
                   Positioned(
@@ -103,6 +121,19 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _search(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: AppSearchBar(
+        readOnly: true,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const SearchScreen()),
+        ),
       ),
     );
   }
@@ -136,13 +167,11 @@ class HomeScreen extends StatelessWidget {
             return _StoryItem(
               label: 'Ofertas',
               onTap: () => _openOffers(context),
-              child: const Icon(Icons.local_offer_rounded,
-                  color: AppColors.orange, size: 28),
+              child: const Icon(PhosphorIconsRegular.tag,
+                  color: Colors.white, size: 30),
             );
           }
           final cat = cats[i - 1];
-          final initial =
-              cat.name.isNotEmpty ? cat.name[0].toUpperCase() : '?';
           return _StoryItem(
             label: cat.name,
             onTap: () => Navigator.push(
@@ -154,16 +183,125 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            child: Icon(cat.icon, color: Colors.white, size: 30),
           );
         },
+      ),
+    );
+  }
+
+  Widget _banner(BuildContext context, int maxDiscount) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+      child: GestureDetector(
+        onTap: () => _openOffers(context),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withAlpha(60),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Oferta especial',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Até $maxDiscount%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1,
+                      ),
+                    ),
+                    const Text(
+                      'de desconto',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(PhosphorIconsRegular.arrowRight,
+                          color: AppColors.background, size: 20),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(PhosphorIconsRegular.tag,
+                  color: Colors.white, size: 84),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Row(
+        children: [
+          const Text(
+            'Em alta',
+            style: TextStyle(
+              color: AppColors.darkText,
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Icon(PhosphorIconsFill.fire,
+              color: AppColors.orange, size: 20),
+          const Spacer(),
+          GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CategoryProductsScreen(
+                  categoryId: null,
+                  title: 'Em alta',
+                  productsOverride: MockData.featured,
+                ),
+              ),
+            ),
+            child: const Text(
+              'Ver tudo',
+              style: TextStyle(
+                color: AppColors.orange,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
