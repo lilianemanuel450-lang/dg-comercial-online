@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import '../providers/cart_provider.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/categories/categories_screen.dart';
+import '../screens/favorites/favorites_screen.dart';
 import '../screens/cart/cart_screen.dart';
-import '../screens/orders/orders_screen.dart';
 import '../screens/account/account_screen.dart';
 import '../theme/app_colors.dart';
 
@@ -18,11 +19,11 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  final _screens = const [
+  final List<Widget> _screens = [
     HomeScreen(),
     CategoriesScreen(),
+    FavoritesScreen(),
     CartScreen(),
-    OrdersScreen(),
     AccountScreen(),
   ];
 
@@ -44,16 +45,17 @@ class _MainShellState extends State<MainShell> {
           top: false,
           child: Row(
             children: [
-              _navItem(0, Icons.home_rounded, Icons.home_outlined, 'Início'),
-              _navItem(1, Icons.grid_view_rounded, Icons.grid_view_outlined,
-                  'Categorias'),
-              _navItem(2, Icons.shopping_bag_rounded,
-                  Icons.shopping_bag_outlined, 'Carrinho',
+              _navItem(0, PhosphorIconsFill.house,
+                  PhosphorIconsRegular.house, 'Início'),
+              _navItem(1, PhosphorIconsFill.squaresFour,
+                  PhosphorIconsRegular.squaresFour, 'Categorias'),
+              _navItem(2, PhosphorIconsFill.heart,
+                  PhosphorIconsRegular.heart, 'Favoritos'),
+              _navItem(3, PhosphorIconsFill.bag,
+                  PhosphorIconsRegular.bag, 'Carrinho',
                   badge: cartCount),
-              _navItem(3, Icons.inventory_2_rounded,
-                  Icons.inventory_2_outlined, 'Pedidos'),
-              _navItem(4, Icons.person_rounded, Icons.person_outline_rounded,
-                  'Conta'),
+              _navItem(4, PhosphorIconsFill.user,
+                  PhosphorIconsRegular.user, 'Perfil'),
             ],
           ),
         ),
@@ -69,28 +71,22 @@ class _MainShellState extends State<MainShell> {
     int badge = 0,
   }) {
     final selected = _index == index;
+    final color = selected ? AppColors.orange : AppColors.secondaryText;
 
     return Expanded(
-      child: Semantics(
-        label: label,
-        button: true,
-        selected: selected,
-        child: GestureDetector(
-          onTap: () => setState(() => _index = index),
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox(
-            height: 52,
-            child: Center(
-              child: Stack(
+      child: GestureDetector(
+        onTap: () => setState(() => _index = index),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: 58,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    selected ? activeIcon : icon,
-                    color: selected
-                        ? AppColors.darkText
-                        : AppColors.secondaryText,
-                    size: 28,
-                  ),
+                  Icon(selected ? activeIcon : icon,
+                      color: color, size: 26),
                   if (badge > 0)
                     Positioned(
                       right: -9,
@@ -116,7 +112,17 @@ class _MainShellState extends State<MainShell> {
                     ),
                 ],
               ),
-            ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ),

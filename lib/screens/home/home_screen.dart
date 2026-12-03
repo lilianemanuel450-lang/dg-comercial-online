@@ -10,6 +10,7 @@ import '../categories/category_products_screen.dart';
 import '../product/product_details_screen.dart';
 import '../search/search_screen.dart';
 import '../account/notifications_screen.dart';
+import '../orders/orders_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -47,7 +48,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    mainAxisExtent: 258,
+                    mainAxisExtent: 226,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, i) {
@@ -93,6 +94,14 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const Spacer(),
+          IconButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OrdersScreen()),
+            ),
+            icon: const Icon(PhosphorIconsRegular.receipt,
+                color: AppColors.darkText, size: 28),
+          ),
           IconButton(
             onPressed: () => Navigator.push(
               context,
